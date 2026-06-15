@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kanzora Affiliate | كنز التجارة الإلكترونية والبيع بالعمولة</title>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #090d16, #05070f);
+            --glass-bg: rgba(255, 255, 255, 0.02);
+            --glass-border: rgba(255, 255, 255, 0.06);
+            --accent-gold: #d4af37;
+            --accent-gold-neon: #f3e5ab;
+            --accent-blue: #3b82f6;
+            --text-main: #f1f5f9;
+            --text-muted: #64748b;
+        }
+        body {
+            font-family: 'Segoe UI', sans-serif; background: var(--bg-gradient);
+            color: var(--text-main); direction: rtl; margin: 0; padding: 0; min-height: 100vh;
+        }
+        header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 20px 8%; background: rgba(9, 13, 22, 0.7);
+            backdrop-filter: blur(12px); border-bottom: 1px solid var(--glass-border);
+            position: sticky; top: 0; z-index: 100;
+        }
+        .logo { font-size: 26px; font-weight: 800; color: #fff; text-decoration: none; letter-spacing: 1px; }
+        .logo span { color: var(--accent-gold); text-shadow: 0 0 15px rgba(212, 175, 55, 0.4); }
+        .nav-buttons .btn-flat { color: #fff; text-decoration: none; margin-left: 25px; font-weight: 500; transition: 0.3s; }
+        .nav-buttons .btn-flat:hover { color: var(--accent-gold); }
+        .btn-gold {
+            background: linear-gradient(90deg, var(--accent-gold), #aa7c11); color: #000; border: none; padding: 12px 26px;
+            border-radius: 8px; cursor: pointer; font-weight: bold; text-decoration: none; transition: 0.3s; display: inline-block;
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.2);
+        }
+        .btn-gold:hover { box-shadow: 0 0 25px var(--accent-gold); transform: translateY(-2px); }
+        
+        .hero-section { text-align: center; padding: 120px 20px 60px 20px; max-width: 850px; margin: 0 auto; }
+        .hero-section h1 { font-size: 3.5rem; margin-bottom: 25px; line-height: 1.2; font-weight: 900; }
+        .hero-section h1 span { color: var(--accent-gold); }
+        .hero-section p { font-size: 1.25rem; color: #94a3b8; margin-bottom: 35px; line-height: 1.6; }
+        
+        .stats-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 25px; max-width: 1100px; margin: 0 auto 90px auto; padding: 0 20px; }
+        .stat-card { background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 16px; padding: 25px; text-align: center; backdrop-filter: blur(12px); box-shadow: 0 8px 32px 0 rgba(0,0,0,0.2); }
+        .stat-card h3 { font-size: 2.2rem; margin: 0 0 8px 0; color: var(--accent-gold); }
+        .stat-card p { margin: 0; color: #94a3b8; font-size: 14px; }
+        
+        .products-section { max-width: 1200px; margin: 0 auto; padding: 0 20px 120px 20px; }
+        .products-section h2 { text-align: center; margin-bottom: 50px; font-size: 2.2rem; font-weight: 800; }
+        .products-section h2 span { border-bottom: 3px solid var(--accent-gold); padding-bottom: 10px; }
+        
+        .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 30px; }
+        .product-card { background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 20px; padding: 20px; backdrop-filter: blur(12px); transition: 0.3s; display: flex; flex-direction: column; justify-content: space-between; }
+        .product-card:hover { transform: translateY(-7px); border-color: var(--accent-gold); box-shadow: 0 10px 30px rgba(212,175,55,0.08); }
+        .product-img { width: 100%; height: 230px; object-fit: cover; border-radius: 14px; margin-bottom: 18px; }
+        .product-title { font-size: 1.15rem; margin: 0 0 12px 0; font-weight: 700; color: #fff; }
+        .product-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 15px; }
+        .price { font-size: 1.25rem; font-weight: 800; color: #fff; }
+        .badge-comm { background: rgba(214, 175, 55, 0.1); color: var(--accent-gold); padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: bold; border: 1px solid rgba(214, 175, 55, 0.2); }
+    </style>
+</head>
+<body>
+    <header>
+        <a href="#" class="logo">Kanzora<span>.Affiliate</span></a>
+        <div class="nav-buttons">
+            <a href="/login-page" class="btn-flat">سجل دخولك</a>
+            <a href="/register" class="btn-gold">اكتشف كنزك الآن 💰</a>
+        </div>
+    </header>
+
+    <section class="hero-section">
+        <h1>اكتشف أرباحاً خيالية مع كنز المبيعات <span>Kanzora</span></h1>
+        <p>بوابتك الاستثمارية الذكية كمسوق بالعمولة. نوفر لك مخزوناً ضخماً من المنتجات الأكثر طلباً في الأسواق مباشرة من المنبع والتاجر، مع أسرع دورة شحن وتحصيل لعمولاتك النقدية.</p>
+        <a href="/register" class="btn-gold" style="padding: 16px 40px; font-size: 1.15rem;">انضم مجاناً وابدأ جني الأرباح</a>
+    </section>
+
+    <section class="stats-container">
+        <div class="stat-card"><h3>+20k</h3><p>شحنة ناجحة تم تسليمها</p></div>
+        <div class="stat-card"><h3>+4,500</h3><p>مسوق ومسوقة يحققون أرباحاً</p></div>
+        <div class="stat-card"><h3>ج.م 70+</h3><p>متوسط ربحك في القطعة الواحدة</p></div>
+        <div class="stat-card"><h3>تلقائي</h3><p>توزيع العمولات فور التسليم</p></div>
+    </section>
+
+    <section class="products-section">
+        <h2><span>منتجات حصرية جاهزة للتسويق فوراً</span></h2>
+        <div class="grid-4" id="kanzora-products-grid"></div>
+    </section>
+
+    <script>
+        async function loadLandingProducts() {
+            let response = await fetch('/api/products');
+            let products = await response.json();
+            let grid = document.getElementById('kanzora-products-grid');
+            grid.innerHTML = '';
+            if(products.length === 0) {
+                grid.innerHTML = `<p style="grid-column: 1/-1; text-align: center; color: var(--text-muted); font-size:16px;">يقوم تجار كانزورا المعتمدون بتجهيز صفقات حصرية الآن، انتظرنا!</p>`;
+                return;
+            }
+            products.forEach(p => {
+                grid.innerHTML += `
+                    <div class="product-card">
+                        <div>
+                            <img src="${p.image_url || 'https://via.placeholder.com/300x220'}" class="product-img">
+                            <h3 class="product-title">${p.title}</h3>
+                        </div>
+                        <div>
+                            <div class="product-meta">
+                                <span class="price">${p.total_price} ج.م</span>
+                                <span class="badge-comm">ربحك المضمون: + ${p.commission} ج.م</span>
+                            </div>
+                            <a href="/register" class="btn-gold" style="display: block; text-align: center; margin-top: 18px; font-size: 14px; background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border); color: var(--accent-gold);">ابدأ تسويق هذا المنتج</a>
+                        </div>
+                    </div>`;
+            });
+        }
+        loadLandingProducts();
+    </script>
+</body>
+</html>

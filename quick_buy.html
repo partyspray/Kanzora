@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8"><title>تأكيد طلب الشراء السريع | كانزورا للأفلييت</title>
+    <style>
+        body { background: #060810; color:#fff; font-family:sans-serif; display:flex; align-items:center; justify-content:center; min-height:100vh; margin:0; padding:15px; }
+        .card { background: rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.06); padding:25px; border-radius:16px; width:100%; max-width:440px; }
+        .img { width:100%; height:200px; object-fit:cover; border-radius:8px; }
+        input { width:100%; padding:12px; margin:6px 0; background:#000; color:#fff; border:1px solid #222; border-radius:6px; box-sizing:border-box; }
+        button { background:#10b981; color:#fff; font-weight:bold; border:none; padding:14px; border-radius:6px; cursor:pointer; width:100%; font-size:16px; margin-top:10px; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <img src="{{ product.image_url }}" class="img">
+        <h2 style="margin:10px 0 5px 0;">{{ product.title }}</h2>
+        <div style="font-size:22px; color:#d4af37; font-weight:bold; margin-bottom:15px;">السعر: {{ product.total_price }} ج.م فقط الدفع عند الاستلام</div>
+        <p style="font-size:12px; color:#64748b; margin:0 0 15px 0;">المتجر المعتمد التابع للمسوق رقم: #{{ marketer_id }}</p>
+        <hr style="border:0; border-top:1px solid #222; margin-bottom:15px;">
+        
+        <h3>📥 املأ بيانات الشحن والتوصيل لبيتك:</h3>
+        <input type="text" id="c-name" placeholder="اسمك الثنائي أو الثلاثي بالكامل">
+        <input type="text" id="c-phone" placeholder="رقم هاتفك المحمول للتواصل وتأكيد الشحن">
+        <input type="text" id="c-addr" placeholder="المحافظة - العنوان تفصيلياً (الشارع والمنزل)">
+        <button onclick="buy()">🛒 تأكيد حجز المنتج وإرساله لي</button>
+    </div>
+    <script>
+        async function buy() {
+            let name = document.getElementById('c-name').value;
+            let phone = document.getElementById('c-phone').value;
+            let addr = document.getElementById('c-addr').value;
+            if(!name || !phone || !addr) { alert("برجاء ملء البيانات بالكامل للشحن"); return; }
+            
+            let res = await fetch('/api/public/quick-order', {
+                method:'POST',
+                headers:{'Content-Type':'application/json'},
+                body:JSON.stringify({ product_id: "{{ product.id }}", marketer_id: "{{ marketer_id }}", customer_name: name, customer_phone: `${phone} (العنوان: ${addr})` })
+            });
+            let d = await res.json();
+            if(d.status === 'success') {
+                document.body.innerHTML = `
+                    <div class="card" style="text-align:center; padding:40px;">
+                        <h2 style="color:#10b981;">🎉 تهانينا! تم حجز طلبك بنجاح!</h2>
+                        <p>رقم التتبع الخاص بك هو: <strong style="color:#d4af37;">${d.tracking_number}</strong></p>
+                        <p style="color:#64748b; font-size:13px;">يرجى تصوير الشاشة والاحتفاظ بكود التتبع للاستعلام عنه في صفحة التتبع العامة لاحقاً.</p>
+                    </div>`;
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8"><title>Kanzora | لوحة التاجر الشريك</title>
+    <style>
+        body { background: #04060a; color: #fff; font-family: sans-serif; padding: 20px; }
+        .glass-card { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); padding: 25px; border-radius: 12px; margin-bottom: 25px; }
+        input { width: 100%; padding: 12px; margin: 8px 0; background: #000; color: #fff; border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; box-sizing: border-box; }
+        .btn-gold { background: #d4af37; color:#000; font-weight:bold; border:none; padding:12px; border-radius:6px; cursor:pointer; width:100%; }
+    </style>
+</head>
+<body>
+    <div class="glass-card" style="border-right: 4px solid #10b981;">
+        <h2>📦 لوحة شريك المخازن والتاجر | أهلاً بك، {{ user_name }}</h2>
+        <a href="/logout" style="color:#f43f5e; float:left;">خروج ↩</a>
+        <p>هنا ترفع بضاعتك وتتابع حساباتك المالية الموردة الصافية الناتجة عن مبيعات المسوقين الناجحة.</p>
+    </div>
+
+    <div class="glass-card">
+        <h3>🚀 ضخ منتج جديد في مخازن كانزورا وعرضه للمسوقين</h3>
+        <input type="text" id="p-title" placeholder="اسم المنتج بالكامل">
+        <div style="margin:10px 0; text-align:right;">
+            <label style="color:#64748b; font-size:13px;">صورة المنتج الفنية (رفع ملف محلي):</label>
+            <input type="file" id="p-image" accept="image/*">
+        </div>
+        <input type="number" id="p-orig" placeholder="سعر القطعة الأصلي (حقك الصافي كالتاجر)">
+        <input type="number" id="p-comm" placeholder="عمولة المسوق المقترحة لجذب المبيعات">
+        <button class="btn-gold" onclick="uploadProduct()">رفع البضاعة وتأمينها على السيرفر 🖥️</button>
+    </div>
+
+    <script>
+        async function uploadProduct() {
+            let title = document.getElementById('p-title').value;
+            let imgFile = document.getElementById('p-image').files[0];
+            let orig = document.getElementById('p-orig').value;
+            let comm = document.getElementById('p-comm').value;
+            
+            if(!title || !imgFile || !orig || !comm) { alert("استوفِ كافة البيانات والصورة أولاً"); return; }
+            
+            let formData = new FormData();
+            formData.append('title', title);
+            formData.append('image', imgFile);
+            formData.append('original_price', orig);
+            formData.append('commission', comm);
+            
+            let res = await fetch('/api/products', { method:'POST', body:formData });
+            let d = await res.json(); alert(d.message);
+            if(d.status === 'success') location.reload();
+        }
+    </script>
+</body>
+</html>

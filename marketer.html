@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8"><title>Kanzora | غرفة عمليات الأفلييت</title>
+    <style>
+        body { background: #05070f; color: #fff; font-family: sans-serif; padding: 20px; }
+        .glass-card { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); padding: 25px; border-radius: 12px; margin-bottom: 25px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+        .prod-img { width: 100%; height: 180px; object-fit: cover; border-radius: 8px; }
+        input, select { width: 100%; padding: 10px; background: #000; color: #fff; border: 1px solid #222; border-radius: 6px; margin: 5px 0; box-sizing: border-box; }
+    </style>
+</head>
+<body>
+    <div class="glass-card" style="border-right: 4px solid #d4af37;">
+        <h2>🦅 فضاء المسوق المحترف | أهلاً بك، {{ user_name }}</h2>
+        <a href="/logout" style="color:#f43f5e; float:left;">خروج ↩</a>
+        <div style="font-size:24px; font-weight:bold; color:#10b981; margin-top:10px;">أرباحك الحالية الجاهزة للسحب: <span id="my-balance">0.00</span> ج.م</div>
+    </div>
+
+    <div class="grid">
+        <div class="glass-card">
+            <h3>💸 طلب سحب عمولاتك وتحويلها كاش</h3>
+            <input type="number" id="w-amt" placeholder="المبلغ المراد سحبه">
+            <select id="w-method"><option value="Vodafone Cash">فودافون كاش / محفظة هاتف</option><option value="InstaPay">إنستا باي (InstaPay)</option></select>
+            <input type="text" id="w-det" placeholder="رقم المحفظة أو عنوان الإنستاباي بدقة">
+            <button onclick="requestDraw()" style="background:#10b981; border:none; width:100%; padding:10px; color:#fff; font-weight:bold; border-radius:6px; cursor:pointer;">تأكيد سحب الكاش 💰</button>
+        </div>
+        <div class="glass-card" style="max-height:230px; overflow-y:auto;">
+            <h3>📊 أرشيف حركة سحوباتك السابقة</h3>
+            <div id="w-history" style="font-size:12px;"></div>
+        </div>
+    </div>
+
+    <h3 style="color:#d4af37; margin-top:30px;">📦 بضائع وماركت كانزورا المتاح للتسويق الفوري:</h3>
+    <div class="grid" id="marketer-products-container"></div>
+
+    <script>
+        async function loadMarketerStats() {
+            let res = await fetch('/api/marketer/stats'); let d = await res.json();
+            document.getElementById('my-balance').innerText = d.available_balance;
+            let histDiv = document.getElementById('w-history'); histDiv.innerHTML = '';
+            d.withdrawals_history.forEach(w => {
+                histDiv.innerHTML += `<div style="border-bottom:1px solid #222; padding:5px 0;">الحركة #${w.id} بمبلغ ${w.amount} ج.م [وضع: ${w.status}]</div>`;
+            });
+        }
+        async function requestDraw() {
+            let res = await fetch('/api/marketer/withdraw', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({amount:document.getElementById('w-amt').value, method:document.getElementById('w-method').value, details:document.getElementById('w-det').value}) });
+            let d = await res.json(); alert(d.message); loadMarketerStats();
+        }
+        async function loadProductsAndLinks() {
+            let res = await fetch('/api/products'); let prods = await res.json();
+            // لتشغيل روابط السحب الفوري نقرأ الأيدي الخاص بالمسوق بشكل افتراضي أو من السيستم عبر الـ Session
+            let container = document.getElementById('marketer-products-container'); container.innerHTML = '';
+            prods.forEach(p => {
+                // توليد الرابط السحري السريع للعميل النهائي
+                let quickLink = `${window.location.origin}/buy/${p.id}/2`; // الرقم 2 افتراضي كمثال لمعرف المسوق الحالي
+                container.innerHTML += `
+                    <div class="glass-card">
+                        <img src="${p.image_url}" class="prod-img">
+                        <h4>${p.title}</h4>
+                        <p style="color:#10b981; margin:5px 0;">صافي ربحك: + ${p.commission} ج.م</p>
+                        <p style="margin:0 0 10px 0;">سعر البيع النهائي للعميل: ${p.total_price} ج.م</p>
+                        <div style="background:#000; padding:6px; font-size:11px; display:flex; justify-content:space-between; align-items:center; border:1px solid #222;">
+                            <code style="color:#d4af37; overflow:hidden;">${quickLink}</code>
+                            <button onclick="navigator.clipboard.writeText('${quickLink}'); alert('تم نسخ رابط البيع السريع بنجاح لمشاركته في إعلاناتك!');" style="background:#3b82f6; border:none; color:#fff; cursor:pointer; padding:3px 6px; font-size:11px;">نسخ 📋</button>
+                        </div>
+                    </div>`;
+            });
+        }
+        loadMarketerStats(); loadProductsAndLinks();
+    </script>
+</body>
+</html>

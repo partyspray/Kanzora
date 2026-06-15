@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8"><title>Kanzora | غرفة الدعم واللوجستيات</title>
+    <style>
+        body { background: #050911; color: #fff; font-family: sans-serif; padding: 20px; }
+        .glass-card { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); padding: 20px; border-radius: 12px; margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        th { color: #3b82f6; }
+        .btn-blue { background: #3b82f6; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="glass-card" style="border-right: 4px solid #3b82f6;">
+        <h2>🎧 غرفة عمليات الدعم الفني وشحن Kanzora | النوبة الجارية باسم: {{ user_name }}</h2>
+        <a href="/logout" style="color:#f43f5e; float:left;">تسجيل خروج ↩</a>
+        <p>صلاحياتك: تتبع خطوط سير الشحنات، إثبات المرتجعات، وتحديث الحالات الفورية للمناديب والمسوقين.</p>
+    </div>
+
+    <div class="glass-card">
+        <h3>📦 شحنات المنصة النشطة (تحديث التتبع الحي والمذكرة التفصيلية)</h3>
+        <table>
+            <thead><tr><th>الطلب</th><th>المنتج</th><th>المستلم والهاتف</th><th>كود التتبع</th><th>المذكرة الحالية</th><th>تحديث لوجستي</th></tr></thead>
+            <tbody id="support-table"></tbody>
+        </table>
+    </div>
+
+    <script>
+        async function loadSupportOrders() {
+            let res = await fetch('/api/orders'); let orders = await res.json();
+            let tbody = document.getElementById('support-table'); tbody.innerHTML = '';
+            orders.forEach(o => {
+                let actions = o.status === 'Pending' ? `
+                    <div style="display:flex; gap:5px;">
+                        <input type="text" value="${o.status_note}" id="note-${o.id}" style="background:#000; color:#fff; border:1px solid #333; padding:4px;">
+                        <button onclick="updateNote(${o.id})" class="btn-blue">حفظ خط السير</button>
+                    </div>
+                    <button onclick="deliverFromSupport(${o.id})" style="background:#10b981; margin-top:5px; border:none; color:#fff; padding:3px; cursor:pointer; font-size:11px;">تأكيد تسليم نهائي ✔</button>
+                    <button onclick="returnFromSupport(${o.id})" style="background:#f43f5e; margin-top:5px; border:none; color:#fff; padding:3px; cursor:pointer; font-size:11px;">تسجيل كمرتجع ✖</button>
+                ` : `وضع مغلق (${o.status})`;
+                tbody.innerHTML += `<tr><td>#${o.id}</td><td><strong>${o.title}</strong></td><td>${o.customer_name} (${o.customer_phone})</td><td><code>${o.tracking_number}</code></td><td>${o.status_note}</td><td>${actions}</td></tr>`;
+            });
+        }
+        async function updateNote(id) {
+            let noteVal = document.getElementById(`note-${id}`).value;
+            let res = await fetch(`/api/admin/orders/update-status/${id}`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({note:noteVal}) });
+            let d = await res.json(); alert(d.message); loadSupportOrders();
+        }
+        async function deliverFromSupport(id) {
+            let res = await fetch(`/api/admin/orders/deliver/${id}`, { method:'POST' }); let d = await res.json(); alert(d.message); loadSupportOrders();
+        }
+        async function returnFromSupport(id) {
+            let res = await fetch(`/api/orders/return/${id}`, { method:'POST' }); let d = await res.json(); alert(d.message); loadSupportOrders();
+        }
+        loadSupportOrders();
+    </script>
+</body>
+</html>

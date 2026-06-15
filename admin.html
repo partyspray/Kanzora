@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8"><title>Kanzora | لوحة التحكم العليا</title>
+    <style>
+        body { background: #060b13; color: #fff; font-family: sans-serif; padding: 20px; }
+        .glass-card { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); padding: 25px; border-radius: 12px; margin-bottom: 25px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { padding: 12px; border-bottom: 1px solid rgba(255,255,255,0.05); text-align: right; }
+        th { color: #d4af37; }
+        input { padding: 10px; background: #000; color: #fff; border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; margin-left: 5px; }
+        .btn-action { background: #3b82f6; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="glass-card">
+        <h2>👑 إدارة Kanzora العليا | أهلاً بك الأدمن الأعلى</h2>
+        <a href="/logout" style="color: #f43f5e; float: left; text-decoration: none;">تسجيل الخروج ↩</a>
+        <p>من هنا تسيطر على الخزائن، وتراقب الموظفين، وتتابع الصندوق الأسود للحركات الفورية.</p>
+    </div>
+
+    <!-- كرت تعيين موظف دعم فني -->
+    <div class="glass-card">
+        <h3>🎧 تعيين موظف خدمة عملاء جديد في النظام</h3>
+        <input type="text" id="s-name" placeholder="اسم الموظف">
+        <input type="email" id="s-email" placeholder="البريد الوظيفي">
+        <input type="password" id="s-pass" placeholder="باسورد الحساب المبدئي">
+        <button class="btn-action" onclick="createSupport()">إصدار تصريح عمل للموظف</button>
+    </div>
+
+    <!-- كرت تعيين تاجر جديد -->
+    <div class="glass-card" style="border-right: 4px solid #10b981;">
+        <h3>📦 تسجيل تاجر / مورد جديد في النظام</h3>
+        <input type="text" id="m-name" placeholder="اسم التاجر أو الشركة">
+        <input type="email" id="m-email" placeholder="البريد الإلكتروني للتاجر">
+        <input type="password" id="m-pass" placeholder="كلمة المرور">
+        <button class="btn-action" style="background:#10b981;" onclick="createMerchant()">تأكيد وتسجيل التاجر ✔</button>
+    </div>
+
+    <!-- كرت التحكم بالموظفين والتجار الحاليين (حذف وتعديل) -->
+    <div class="glass-card" style="border-top: 3px solid #3b82f6;">
+        <h3>👥 إدارة الطاقم والموردين الحاليين</h3>
+        <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+            
+            <!-- جدول الموظفين -->
+            <div style="flex: 1; min-width: 300px;">
+                <h4 style="color:#3b82f6;">🎧 موظفو خدمة العملاء</h4>
+                <table>
+                    <thead><tr><th>الاسم</th><th>البريد الإلكتروني</th><th>التحكم</th></tr></thead>
+                    <tbody id="list-support"></tbody>
+                </table>
+            </div>
+
+            <!-- جدول التجار -->
+            <div style="flex: 1; min-width: 300px;">
+                <h4 style="color:#10b981;">🏬 التجار والموردين</h4>
+                <table>
+                    <thead><tr><th>الاسم</th><th>المحفظة</th><th>التحكم</th></tr></thead>
+                    <tbody id="list-merchants"></tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- جدول تتبع الشحنات المالي واللوجستي العام -->
+    <div class="glass-card">
+        <h3>📦 لوحة العمليات والتحكم بحالات الطلبات العامة</h3>
+        <table>
+            <thead><tr><th>رقم الطلب</th><th>المنتج</th><th>المستلم</th><th>رقم التتبع</th><th>الحالة الحالية</th><th>إجراء فوري</th></tr></thead>
+            <tbody id="orders-table"></tbody>
+        </table>
+    </div>
+
+    <!-- جدول الخزنة وسحب الأرباح للمسوقين -->
+    <div class="glass-card">
+        <h3>💰 طلبات سحب الأموال الجارية تحت المراجعة المالية</h3>
+        <table>
+            <thead><tr><th>المعاملة</th><th>المسوق طالب الكاش</th><th>المبلغ</th><th>الوسيلة</th><th>بيانات التحويل</th><th>الإجراء المالي</th></tr></thead>
+            <tbody id="withdraws-table"></tbody>
+        </table>
+    </div>
+
+    <!-- الصندوق الأسود (Audit Logs) للرقابة -->
+    <div class="glass-card" style="border-top: 3px solid #f43f5e;">
+        <h3 style="color: #f43f5e;">🕵️‍♂️ الصندوق الأسود للسيستم (سجل العمليات الآمن والرقابة الحية للموظفين)</h3>
+        <div id="audit-logs" style="font-family: monospace; font-size: 13px; max-height: 200px; overflow-y: auto; background: #000; padding: 15px; border-radius: 6px;"></div>
+    </div>
+
+    <script>
+        async function createSupport() {
+            let res = await fetch('/api/admin/create-support', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({name:document.getElementById('s-name').value, email:document.getElementById('s-email').value, password:document.getElementById('s-pass').value}) });
+            let d = await res.json(); alert(d.message);
+            if(d.status === 'success') {
+                document.getElementById('s-name').value = '';
+                document.getElementById('s-email').value = '';
+                document.getElementById('s-pass').value = '';
+                loadUsersLists();
+            }
+        }
+
+        async function createMerchant() {
+            let name = document.getElementById('m-name').value;
+            let email = document.getElementById('m-email').value;
+            let password = document.getElementById('m-pass').value;
+            if(!name || !email || !password) { alert("برجاء إدخال كافة بيانات التاجر"); return; }
+            
+            let res = await fetch('/api/admin/create-merchant', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({name, email, password})
+            });
+            let d = await res.json();
+            alert(d.message);
+            if(d.status === 'success') {
+                document.getElementById('m-name').value = '';
+                document.getElementById('m-email').value = '';
+                document.getElementById('m-pass').value = '';
+                loadUsersLists();
+            }
+        }
+
+        async function loadUsersLists() {
+            let resSupport = await fetch('/api/admin/users-list/support');
+            let supports = await resSupport.json();
+            let tbodySupport = document.getElementById('list-support');
+            tbodySupport.innerHTML = '';
+            supports.forEach(s => {
+                tbodySupport.innerHTML += `<tr><td>${s.name}</td><td>${s.email}</td><td><button onclick="deleteUser(${s.id}, 'support')" style="background:#f43f5e; color:white; border:none; padding:4px 8px; border-radius:4px; cursor:pointer;">حذف 🗑️</button></td></tr>`;
+            });
+
+            let resMerchant = await fetch('/api/admin/users-list/merchant');
+            let merchants = await resMerchant.json();
+            let tbodyMerchant = document.getElementById('list-merchants');
+            tbodyMerchant.innerHTML = '';
+            merchants.forEach(m => {
+                tbodyMerchant.innerHTML += `<tr><td>${m.name}</td><td>${m.balance} ج.م</td><td><button onclick="deleteUser(${m.id}, 'merchant')" style="background:#f43f5e; color:white; border:none; padding:4px 8px; border-radius:4px; cursor:pointer;">حذف 🗑️</button></td></tr>`;
+            });
+        }
+
+        async function deleteUser(id, role) {
+            let msg = role === 'support' ? "هل أنت متأكد من حذف هذا الموظف وسحب صلاحياته تماماً؟" : "هل أنت متأكد من حذف هذا التاجر؟ لن يتمكن من دخول لوحته مجدداً.";
+            if(!confirm(msg)) return;
+            
+            let res = await fetch(`/api/admin/delete-${role}/${id}`, { method: 'DELETE' });
+            let d = await res.json();
+            alert(d.message);
+            loadUsersLists();
+            loadAuditLogs();
+        }
+
+        async function loadAdminOrders() {
+            let res = await fetch('/api/orders'); let orders = await res.json();
+            let tbody = document.getElementById('orders-table'); tbody.innerHTML = '';
+            orders.forEach(o => {
+                let btns = o.status === 'Pending' ? `<button onclick="actionOrder(${o.id}, 'deliver')" style="background:#10b981; color:#fff; border:none; padding:4px 8px; cursor:pointer;">تأكيد تسليم وصرف 💸</button> <button onclick="actionOrder(${o.id}, 'return')" style="background:#f43f5e; color:#fff; border:none; padding:4px 8px; cursor:pointer;">مرتجع وتغريم ✖</button>` : `مغلق (${o.status})`;
+                tbody.innerHTML += `<tr><td>#${o.id}</td><td>${o.title}</td><td>${o.customer_name}</td><td><code>${o.tracking_number}</code></td><td>${o.status_note}</td><td>${btns}</td></tr>`;
+            });
+        }
+
+        async function actionOrder(id, type) {
+            let res = await fetch(`/api/admin/orders/${type}/${id}`, { method:'POST' });
+            let d = await res.json(); alert(d.message); loadAdminOrders(); loadAuditLogs();
+        }
+
+        async function loadWithdrawals() {
+            let res = await fetch('/api/admin/withdrawals'); let ws = await res.json();
+            let tbody = document.getElementById('withdraws-table'); tbody.innerHTML = '';
+            ws.forEach(w => {
+                let act = w.status === 'Pending' ? `<button onclick="actionWithdraw(${w.id}, 'Approved')" style="background:#10b981;">موافق وحوّلت ✔</button> <button onclick="actionWithdraw(${w.id}, 'Rejected')" style="background:#f43f5e;">رفض وإرجاع محفظة ✖</button>` : w.status;
+                tbody.innerHTML += `<tr><td>#${w.id}</td><td>${w.marketer_name}</td><td>${w.amount} ج.م</td><td>${w.method}</td><td><code>${w.details}</code></td><td>${act}</td></tr>`;
+            });
+        }
+
+        async function actionWithdraw(id, act) {
+            let res = await fetch(`/api/admin/withdrawals/action/${id}`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({action:act}) });
+            let d = await res.json(); alert(d.message); loadWithdrawals(); loadAuditLogs();
+        }
+
+        async function loadAuditLogs() {
+            let res = await fetch('/api/admin/audit-logs'); let logs = await res.json();
+            let div = document.getElementById('audit-logs'); div.innerHTML = '';
+            logs.forEach(l => { div.innerHTML += `<div><span style="color:#64748b">[${l.timestamp}]</span> <strong>${l.user_name} (${l.role})</strong>: ${l.action}</div>`; });
+        }
+
+        // تشغيل كل الوظائف عند فتح الصفحة
+        loadUsersLists(); loadAdminOrders(); loadWithdrawals(); loadAuditLogs();
+    </script>
+</body>
+</html>
